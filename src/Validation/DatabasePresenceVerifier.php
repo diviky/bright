@@ -20,6 +20,10 @@ class DatabasePresenceVerifier extends BaseDatabasePresenceVerifier
         $database = $this->brightDatabaseManager();
 
         if ($database !== null) {
+            if ($this->connection !== null) {
+                return $database->connection($this->connection)->table($table)->useWritePdo();
+            }
+
             return $database->table($table)->useWritePdo();
         }
 

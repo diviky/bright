@@ -114,7 +114,7 @@ trait Raw
     protected function wrap($value)
     {
         if (is_string($value)) {
-            if (\preg_match_all('/([^\W]+)\.([^\W]+)?/', $value, $matches)) {
+            if (\preg_match_all('/([^\W]+)\.([^\W]+)/', $value, $matches)) {
                 foreach ($matches[0] as $match) {
                     $exp = $this->grammar->wrap(\trim($match));
                     $value = \str_replace($match, $exp, $value);

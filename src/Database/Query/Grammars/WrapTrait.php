@@ -78,8 +78,10 @@ trait WrapTrait
             }
         }
 
-        // On a non-default connection (e.g. blog → airo_blog), qualify
-        // unmatched tables with the default database (e.g. tags → airo.tags).
+        // On a routed package connection (e.g. blog → airo_blog), qualify
+        // unmatched tables with the default schema (e.g. tags → airo.tags).
+        // Standalone databases (e.g. NightOwl's `nightowl` DB) must not inherit
+        // the default schema — they are not `{default}_*` routed namespaces.
         $defaultDatabase = $this->getDefaultDatabaseName();
         $currentDatabase = $this->connection?->getDatabaseName();
 
@@ -89,6 +91,7 @@ trait WrapTrait
             && \is_string($currentDatabase)
             && $currentDatabase !== ''
             && $defaultDatabase !== $currentDatabase
+            && str_starts_with($currentDatabase, $defaultDatabase . '_')
         ) {
             return $this->wrap($this->resolveDatabaseName($defaultDatabase)) . '.' . $this->wrapRoutedTableName($table, $alias);
         }

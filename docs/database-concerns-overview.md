@@ -146,7 +146,7 @@ $results = DB::table('logs')
 - `async($name = null, $queue = null, $connection = null, $batch = false)` - Execute asynchronously; `$batch = true` buffers builder inserts/updates in Redis by table and type (`bright.async.batch`)
 - `asyncConfig()` - Get async configuration
 
-**Batch flush:** `DB_ASYNC_BATCH_PROCESSOR=job` (queue `FlushBatchBucket`) or `command` (schedule `bright:batch-process`).
+**Batch flush:** `DB_ASYNC_BATCH_PROCESSOR=job` (queue `FlushBatchBucket`) or `command` (schedule `bright:batch-process`). Full reference: **[Batch Processing](batch-processing.md)**.
 
 ### Data Management
 

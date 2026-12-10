@@ -60,6 +60,15 @@ Comprehensive reference for all database traits and concerns:
 - **Performance Considerations** - Best practices for optimal performance
 - **Configuration Options** - Global and per-model configuration
 
+#### 7. [Batch Processing](batch-processing.md)
+Redis-backed buffering for high-volume insert and update operations:
+- **Batch async mode** - `async(..., batch: true)` on the Bright query builder
+- **Redis buckets** - Grouping by connection, table, and operation type
+- **Flush strategies** - Queue jobs (`FlushBatchBucket`) or `bright:batch-process` command
+- **Insert and update batchers** - Chunked inserts and bulk `CASE WHEN` updates
+- **Configuration** - `bright.async.batch` and environment variables
+- **Operations** - Monitoring, manual flush, and failure recovery
+
 ## Quick Start Guide
 
 ### Basic Setup
@@ -130,6 +139,7 @@ $eventData = $event->load('attendees')
 | Feature | Query Builder | Eloquent Builder | Model | Description |
 |---------|:-------------:|:----------------:|:-----:|-------------|
 | **Async Queries** | ✅ | ✅ | ❌ | Execute queries in background |
+| **Batch buffer (insert/update)** | ✅ | ✅ | ❌ | Redis-batched writes; see [batch-processing.md](batch-processing.md) |
 | **Caching** | ✅ | ✅ | ✅ | Result and model caching |
 | **Filtering** | ✅ | ✅ | ❌ | Advanced filtering system |
 | **Pagination** | ✅ | ✅ | ❌ | Multi-table pagination |

@@ -148,21 +148,62 @@ window.load_dateranges = () => {
     return;
   }
 
-  $('[data-dateranges]').daterangepicker({
-    opens: 'right',
-    timePickerSeconds: true,
-    alwaysShowCalendars: true,
-    autoUpdateInput: false,
-    maxDate: moment(),
-    locale: { format: 'MMM DD, YYYY' },
-    ranges: {
+  $('[data-dateranges]').each(function () {
+    const $el = $(this);
+    const localeFormat = $el.attr('data-date-format') || 'MMM DD, YYYY';
+    const minRaw = $el.attr('data-min-date');
+    const maxRaw = $el.attr('data-max-date');
+    const minMoment = minRaw ? moment(minRaw, 'YYYY-MM-DD') : null;
+    const maxMoment = maxRaw ? moment(maxRaw, 'YYYY-MM-DD') : moment();
+    const ranges = {
       Today: [moment(), moment()],
       Yesterday: [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
       'Last 7 Days': [moment().subtract(6, 'days'), moment()],
       'Last 30 Days': [moment().subtract(29, 'days'), moment()],
       'This Month': [moment().startOf('month'), moment().endOf('month')],
-      'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-    },
+      'Last Month': [
+        moment().subtract(1, 'month').startOf('month'),
+        moment().subtract(1, 'month').endOf('month'),
+      ],
+    };
+
+    if (minMoment) {
+      Object.keys(ranges).forEach((label) => {
+        if (ranges[label][0].isBefore(minMoment, 'day') || ranges[label][1].isAfter(maxMoment, 'day')) {
+          delete ranges[label];
+        }
+      });
+    }
+
+    const defaultValue = $el.attr('data-default') || '';
+    if (!$el.val() && defaultValue) {
+      $el.val(defaultValue);
+    }
+
+    const initialValue = $el.val() || defaultValue;
+    let startDate = maxMoment;
+    let endDate = maxMoment;
+
+    if (initialValue) {
+      const parts = String(initialValue).split(' - ');
+      if (parts.length === 2) {
+        startDate = moment(parts[0], localeFormat);
+        endDate = moment(parts[1], localeFormat);
+      }
+    }
+
+    $el.daterangepicker({
+      opens: 'right',
+      timePickerSeconds: true,
+      alwaysShowCalendars: true,
+      autoUpdateInput: false,
+      minDate: minMoment || undefined,
+      maxDate: maxMoment,
+      startDate,
+      endDate,
+      locale: { format: localeFormat },
+      ranges,
+    });
   });
 
   $('[data-dateranges]').off('apply.daterangepicker cancel.daterangepicker');
